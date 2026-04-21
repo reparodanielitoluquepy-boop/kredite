@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kredite</title>
+<meta name="theme-color" content="#070709">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#070709;--surface:#0F0F14;--surface2:#16161E;--surface3:#1E1E28;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --gold:#C9A84C;--gold-dim:rgba(201,168,76,0.15);
+  --text:#F0EDE4;--text2:rgba(240,237,228,0.6);--text3:rgba(240,237,228,0.35);
+  --green:#3EBD8A;--green-dim:rgba(62,189,138,0.12);
+  --red:#E05252;--red-dim:rgba(224,82,82,0.12);
+  --blue:#5B9EE8;
+  --radius:16px;--radius-sm:10px;
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace;
+  --nav:72px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative}
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.active{display:flex}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 20px;padding-bottom:calc(var(--nav) + 20px);-webkit-overflow-scrolling:touch}
+.content::-webkit-scrollbar{display:none}
+.topbar{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg)}
+.topbar-title{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.topbar-logo{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--gold);letter-spacing:-0.5px}
+.topbar-action{width:38px;height:38px;border-radius:50%;background:var(--surface2);border:none;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px}
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:var(--nav);background:var(--surface);border-top:0.5px solid var(--border);display:none;align-items:center;justify-content:space-around;padding:0 8px;z-index:100}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:8px 4px;border-radius:var(--radius-sm);transition:background .15s}
+.nav-icon{font-size:20px;opacity:.4;transition:opacity .15s,transform .15s}
+.nav-label{font-size:10px;color:var(--text3);font-family:var(--font-body);font-weight:500;transition:color .15s}
+.nav-btn.active .nav-icon{opacity:1;transform:scale(1.1)}
+.nav-btn.active .nav-label{color:var(--gold)}
+#auth-screen{background:var(--bg);justify-content:center;align-items:center;padding:40px 32px;gap:0}
+.auth-logo{font-family:var(--font-head);font-size:52px;font-weight:700;color:var(--gold);letter-spacing:-3px;margin-bottom:8px;text-align:center}
+.auth-sub{font-size:14px;color:var(--text2);text-align:center;margin-bottom:48px;line-height:1.6}
+.auth-form{width:100%;display:flex;flex-direction:column;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:.8px;text-transform:uppercase}
+.form-input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;color:var(--text);font-family:var(--font-body);font-size:15px;outline:none;transition:border-color .15s;width:100%}
+.form-input:focus{border-color:var(--gold)}
+.form-input::placeholder{color:var(--text3)}
+select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.btn-primary{background:var(--gold);color:#1A1200;border:none;border-radius:var(--radius-sm);padding:15px;font-family:var(--font-head);font-size:15px;font-weight:600;cursor:pointer;width:100%;transition:opacity .15s,transform .1s}
+.btn-primary:active{opacity:.85;transform:scale(.98)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px;font-family:var(--font-body);font-size:14px;cursor:pointer;width:100%;transition:background .15s}
+.btn-secondary:active{background:var(--surface3)}
+.card{background:var(--surface2);border-radius:var(--radius);border:.5px solid var(--border);padding:18px;margin-bottom:12px}
+.credit-card{border-radius:16px;padding:20px 22px;height:160px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s;flex-shrink:0;width:260px}
+.credit-card:active{transform:scale(.97)}
+.cc-bank{font-family:var(--font-head);font-size:14px;font-weight:600;opacity:.95}
+.cc-type{font-size:11px;opacity:.6;margin-top:2px}
+.cc-num{font-family:var(--font-mono);font-size:15px;letter-spacing:2px;opacity:.8}
+.cc-count{font-size:11px;opacity:.6}
+.cc-bg{position:absolute;top:-30px;right:-30px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04)}
+.cc-bg2{position:absolute;bottom:-50px;left:30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.03)}
+.cards-scroll{display:flex;gap:14px;padding:8px 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cards-scroll::-webkit-scrollbar{display:none}
+.add-card-btn{border-radius:16px;padding:20px;height:160px;width:200px;background:var(--surface2);border:1.5px dashed var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;flex-shrink:0;transition:border-color .15s,background .15s;color:var(--text2)}
+.add-card-btn:active{background:var(--surface3)}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}
+.section-title{font-family:var(--font-head);font-size:16px;font-weight:600}
+.section-link{font-size:12px;color:var(--gold);cursor:pointer}
+.benefit-item{background:var(--surface2);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:8px;border:.5px solid var(--border);display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .1s}
+.benefit-item:active{background:var(--surface3)}
+.benefit-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.benefit-content{flex:1;min-width:0}
+.benefit-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.benefit-meta{font-size:12px;color:var(--text2);margin-top:2px}
+.benefit-value{font-family:var(--font-mono);font-size:15px;font-weight:500;color:var(--green);flex-shrink:0}
+.benefit-value.expired{color:var(--red)}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat-card{background:var(--surface2);border:.5px solid var(--border);border-radius:var(--radius-sm);padding:16px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-value{font-family:var(--font-mono);font-size:22px;font-weight:500}
+.stat-value.green{color:var(--green)}
+.stat-value.gold{color:var(--gold)}
+.greeting{margin-top:8px;margin-bottom:20px}
+.greeting-sub{font-size:14px;color:var(--text2)}
+.greeting-name{font-family:var(--font-head);font-size:28px;font-weight:700;margin-top:2px;letter-spacing:-.5px}
+.amount-display{text-align:center;padding:32px 0 20px}
+.amount-currency{font-size:18px;color:var(--text3);font-family:var(--font-mono)}
+.amount-value{font-family:var(--font-head);font-size:52px;font-weight:700;color:var(--text3);letter-spacing:-2px;line-height:1;transition:color .2s}
+.amount-value.on{color:var(--gold)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.key-btn{background:var(--surface2);border:.5px solid var(--border);border-radius:14px;padding:18px;font-family:var(--font-head);font-size:20px;color:var(--text);cursor:pointer;text-align:center;transition:background .1s,transform .08s;user-select:none}
+.key-btn:active{background:var(--surface3);transform:scale(.95)}
+.merchant-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:var(--surface2);border:.5px solid var(--border);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer;transition:all .15s;white-space:nowrap;color:var(--text2)}
+.chip.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.calc-result{background:var(--surface2);border-radius:var(--radius);padding:20px;margin-top:16px;border:.5px solid var(--border)}
+.calc-result-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+.rec-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid var(--border)}
+.rec-item:last-child{border-bottom:none}
+.rec-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:var(--font-head);flex-shrink:0}
+.rec-rank.r1{background:var(--gold-dim);color:var(--gold)}
+.rec-rank.r2{background:var(--surface3);color:var(--text2)}
+.rec-rank.r3{background:var(--surface3);color:var(--text3)}
+.rec-info{flex:1;min-width:0}
+.rec-card{font-size:14px;font-weight:500}
+.rec-detail{font-size:12px;color:var(--text2);margin-top:2px}
+.rec-reason{font-size:11px;color:var(--text3);margin-top:2px}
+.rec-saving{font-family:var(--font-mono);font-size:15px;font-weight:500;flex-shrink:0}
+.rec-saving.pos{color:var(--green)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;padding-bottom:110px}
+.chat-messages::-webkit-scrollbar{display:none}
+.msg{max-width:85%;border-radius:16px;padding:13px 16px;font-size:14px;line-height:1.5}
+.msg.user{background:var(--gold);color:#1A1200;align-self:flex-end;border-bottom-right-radius:4px;font-weight:500}
+.msg.ai{background:var(--surface2);border:.5px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.typing{display:flex;gap:5px;align-items:center;padding:4px 0}
+.dot{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:blink 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.chat-bar{position:fixed;bottom:var(--nav);left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);border-top:.5px solid var(--border);padding:12px 16px;display:flex;gap:10px;align-items:flex-end;z-index:50}
+.chat-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:22px;padding:11px 16px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;resize:none;max-height:100px;overflow-y:auto}
+.chat-input:focus{border-color:var(--gold)}
+.chat-send{width:42px;height:42px;border-radius:50%;background:var(--gold);border:none;color:#1A1200;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 20px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-top:.5px solid var(--border2)}
+.modal::-webkit-scrollbar{display:none}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-family:var(--font-head);font-size:20px;font-weight:700;margin-bottom:20px}
+.tabs{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;gap:4px;margin-bottom:20px}
+.tab{flex:1;padding:9px;border-radius:7px;border:none;background:none;color:var(--text3);font-size:13px;font-family:var(--font-body);cursor:pointer;transition:all .15s;text-align:center}
+.tab.on{background:var(--surface3);color:var(--text);font-weight:500}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;display:block}
+.upload-zone:hover{border-color:var(--gold);background:var(--gold-dim)}
+.upload-icon{font-size:32px;margin-bottom:10px}
+.ai-proc{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--gold-dim);border:.5px solid var(--gold);border-radius:var(--radius-sm);margin-top:12px}
+.spinner{width:18px;height:18px;border:2px solid rgba(201,168,76,.3);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:calc(var(--nav) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:.5px solid var(--border2);border-radius:24px;padding:12px 20px;font-size:13px;color:var(--text);z-index:300;opacity:0;transition:all .25s;white-space:nowrap;max-width:90%}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.5}
+.fade-in{animation:fadeIn .3s ease forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;gap:16px}
+.loading-logo{font-family:var(--font-head);font-size:48px;font-weight:700;color:var(--gold);letter-spacing:-2px}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="loading-logo">Kredite</div>
+  <div class="spinner"></div>
+</div>
+
+<div id="app" style="display:none;">
+
+  <!-- AUTH -->
+  <div class="screen" id="auth-screen">
+    <div class="auth-logo">Kredite</div>
+    <div class="auth-sub">Tu asistente de beneficios de tarjetas.<br>Pagá siempre con la tarjeta correcta.</div>
+    <div class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Tu nombre</label>
+        <input class="form-input" id="a-name" type="text" placeholder="Ej: Reparo">
+      </div>
+      <div class="form-group">
+        <label class="form-label">API Key Anthropic</label>
+        <input class="form-input" id="a-key" type="password" placeholder="sk-ant-...">
+      </div>
+      <div style="background:var(--gold-dim);border:.5px solid var(--gold);border-radius:var(--radius-sm);padding:12px;font-size:12px;color:var(--gold);line-height:1.5;">
+        Tu clave API se guarda solo en este dispositivo. Nunca se envía a ningún servidor externo salvo Anthropic.
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Entrar a Kredite</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="home-screen">
+    <div class="topbar">
+      <div class="topbar-logo">Kredite</div>
+      <button class="topbar-action" onclick="nav('settings-screen')">⚙</button>
+    </div>
+    <div class="content" id="home-content"></div>
+  </div>
+
+  <!-- CALC -->
+  <div class="screen" id="calc-screen">
+    <div class="topbar"><div class="topbar-title">Calculadora</div></div>
+    <div class="content" id="calc-content"></div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="screen" id="cards-screen">
+    <div class="topbar">
+      <div class="topbar-title">Mis Tarjetas</div>
+      <button class="topbar-action" onclick="openAddCard()">+</button>
+    </div>
+    <div class="content" id="cards-content"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="screen" id="chat-screen">
+    <div class="topbar">
+      <div class="topbar-title">Asistente IA</div>
+      <button class="topbar-action" onclick="clearChat()">↺</button>
+    </div>
+    <div class="chat-messages" id="chat-msgs"></div>
+    <div class="chat-bar">
+      <textarea class="chat-input" id="chat-in" placeholder="Preguntá sobre tus beneficios..." rows="1"></textarea>
+      <button class="chat-send" id="chat-btn" onclick="sendMsg()">↑</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="settings-screen">
+    <div class="topbar">
+      <button class="topbar-action" onclick="goBack()" style="margin-right:8px;">←</button>
+      <div class="topbar-title" style="flex:1;">Configuración</div>
+    </div>
+    <div class="content" id="settings-content"></div>
+  </div>
+
+  <nav id="bottom-nav">
+    <button class="nav-btn" onclick="nav('home-screen')" data-s="home-screen">
+      <span class="nav-icon">⊞</span><span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-btn" onclick="nav('calc-screen')" data-s="calc-screen">
+      <span class="nav-icon">◈</span><span class="nav-label">Calcular</span>
+    </button>
+    <button class="nav-btn" onclick="nav('cards-screen')" data-s="cards-screen">
+      <span class="nav-icon">▤</span><span class="nav-label">Tarjetas</span>
+    </button>
+    <button class="nav-btn" onclick="nav('chat-screen')" data-s="chat-screen">
+      <span class="nav-icon">◎</span><span class="nav-label">IA</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="modals"></div>
+
+<script>
+// ── DB ──────────────────────────────────────────────────────
+const DB={
+  g:k=>{try{return JSON.parse(localStorage.getItem('cm_'+k))}catch{return null}},
+  s:(k,v)=>localStorage.setItem('cm_'+k,JSON.stringify(v)),
+  d:k=>localStorage.removeItem('cm_'+k)
+};
+
+// ── STATE ───────────────────────────────────────────────────
+let S={
+  user:null,cards:[],
+  cfg:{apiKey:'',currency:'PYG',model:'claude-sonnet-4-6'},
+  chat:[],
+  amt:'',cat:'',merchant:'',
+  calcRes:null,
+  screen:'home-screen',prev:null
+};
+
+// ── BOOT ────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  const u=DB.g('user'),cfg=DB.g('cfg'),c=DB.g('cards');
+  if(cfg)S.cfg={...S.cfg,...cfg};
+  if(c)S.cards=c;
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='flex';
+  if(u){S.user=u;boot();}
+  else nav('auth-screen',true);
+});
+
+function boot(){
+  document.getElementById('bottom-nav').style.display='flex';
+  nav('home-screen',true);
+  renderAll();
+}
+
+// ── AUTH ────────────────────────────────────────────────────
+function doLogin(){
+  const n=document.getElementById('a-name').value.trim();
+  const k=document.getElementById('a-key').value.trim();
+  if(!n)return toast('Ingresá tu nombre','err');
+  if(!k.startsWith('sk-ant'))return toast('API key inválida','err');
+  S.user={name:n,at:Date.now()};
+  S.cfg.apiKey=k;
+  DB.s('user',S.user);DB.s('cfg',S.cfg);
+  boot();
+}
+
+// ── NAV ─────────────────────────────────────────────────────
+function nav(id,init=false){
+  if(!init)S.prev=S.screen;
+  S.screen=id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const main=['home-screen','calc-screen','cards-screen','chat-screen'];
+  document.getElementById('bottom-nav').style.display=main.includes(id)?'flex':'none';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
+  if(id==='home-screen')renderHome();
+  if(id==='calc-screen')renderCalc();
+  if(id==='cards-screen')renderCards();
+  if(id==='chat-screen')renderChatUI();
+  if(id==='settings-screen')renderSettings();
+}
+
+function goBack(){nav(S.prev||'home-screen');}
+
+// ── RENDER ALL ──────────────────────────────────────────────
+function renderAll(){renderHome();renderCalc();}
+
+// ── HOME ────────────────────────────────────────────────────
+function renderHome(){
+  const el=document.getElementById('home-content');
+  const h=new Date().getHours();
+  const gr=h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches';
+  const all=allBenefits();
+  const active=all.filter(b=>!expired(b));
+  const expiring=active.filter(b=>{
+    if(!b.expiresAt)return false;
+    const d=daysLeft(b.expiresAt);
+    return d>=0&&d<=7;
+  });
+
+  el.innerHTML=`
+  <div class="greeting fade-in">
+    <div class="greeting-sub">${gr},</div>
+    <div class="greeting-name">${(S.user?.name||'').split(' ')[0]} 👋</div>
+  </div>
+  <div class="stats-row fade-in">
+    <div class="stat-card"><div class="stat-label">Tarjetas</div><div class="stat-value gold">${S.cards.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Beneficios activos</div><div class="stat-value green">${active.length}</div></div>
+  </div>
+  ${expiring.length?`
+  <div style="background:rgba(224,82,82,.08);border:.5px solid rgba(224,82,82,.3);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;" class="fade-in">
+    <div style="font-size:13px;font-weight:500;color:var(--red);margin-bottom:10px;">⚠ Próximos a vencer</div>
+    ${expiring.map(b=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:.5px solid rgba(224,82,82,.15);">
+        <div><div style="font-size:13px;font-weight:500;">${b.merchant}</div><div style="font-size:11px;color:var(--text3);">${b.cardName}</div></div>
+        <div style="font-size:12px;color:var(--red);font-family:var(--font-mono);">${daysLeft(b.expiresAt)}d</div>
+      </div>`).join('')}
+  </div>`:''}
+  <div class="section-header fade-in">
+    <span class="section-title">Mis Tarjetas</span>
+    <span class="section-link" onclick="openAddCard()">+ Agregar</span>
+  </div>
+  <div class="cards-scroll fade-in">
+    ${S.cards.map(c=>ccHTML(c)).join('')}
+    <div class="add-card-btn" onclick="openAddCard()">
+      <span style="font-size:28px;color:var(--gold);line-height:1;">+</span>
+      <span style="font-size:13px;">Nueva tarjeta</span>
+    </div>
+  </div>
+  <div class="section-header fade-in">
+    <span class="section-title">Beneficios recientes</span>
+    <span class="section-link" onclick="nav('cards-screen')">Ver todos</span>
+  </div>
+  ${all.length===0?`
+  <div class="empty fade-in">
+    <div class="empty-icon">✦</div>
+    <p style="font-size:14px;">Agregá tu primera tarjeta y sus beneficios para empezar.</p>
+    <button class="btn-primary" style="margin-top:20px;" onclick="openAddCard()">Agregar tarjeta</button>
+  </div>`:all.slice(0,5).map(b=>bItemHTML(b)).join('')}
+  <div style="height:8px;"></div>`;
+}
+
+function ccHTML(card){
+  const pal=[['#1A1A3A','#2A2A5A'],['#1A2A1A','#2A4A2A'],['#2A1A1A','#4A2A2A'],['#1A1A2A','#252540']];
+  const [c1,c2]=pal[S.cards.indexOf(card)%pal.length];
+  const n=card.benefits?.length||0;
+  return `<div class="credit-card" style="background:linear-gradient(135deg,${c1},${c2});" onclick="openCardDetail('${card.id}')">
+    <div class="cc-bg"></div><div class="cc-bg2"></div>
+    <div><div class="cc-bank">${card.bank}</div><div class="cc-type">${card.type}</div></div>
+    <div><div class="cc-num">•••• ${card.last4||'0000'}</div><div class="cc-count">${n} beneficio${n!==1?'s':''}</div></div>
+  </div>`;
+}
+
+function bItemHTML(b){
+  const exp=expired(b);
+  return `<div class="benefit-item fade-in" onclick="openCardDetail('${b.cardId}')">
+    <div class="benefit-icon" style="background:${catBg(b.category)}">${catEmoji(b.category)}</div>
+    <div class="benefit-content">
+      <div class="benefit-name">${b.merchant||b.category}</div>
+      <div class="benefit-meta">${b.cardName} · ${b.category}</div>
+    </div>
+    <div class="benefit-value ${exp?'expired':''}">${fmtVal(b)}</div>
+  </div>`;
+}
+
+// ── CALC ─────────────────────────────────────────────────────
+function renderCalc(){
+  const el=document.getElementById('calc-content');
+  const cats=['Supermercado','Farmacia','Combustible','Restaurante','Ropa','Electrónica','Viajes','Otro'];
+  el.innerHTML=`
+  <div class="amount-display">
+    <div class="amount-currency">${S.cfg.currency==='PYG'?'₲':'$'}</div>
+    <div class="amount-value ${S.amt?'on':''}" id="amt-display">${S.amt?fmtN(parseInt(S.amt)):'0'}</div>
+  </div>
+  <div class="keypad">
+    ${['1','2','3','4','5','6','7','8','9'].map(k=>`<button class="key-btn" onclick="kp('${k}')">${k}</button>`).join('')}
+    <button class="key-btn" style="font-size:16px;color:var(--text2);" onclick="kp('⌫')">⌫</button>
+    <button class="key-btn" style="grid-column:span 2;" onclick="kp('0')">0</button>
+  </div>
+  <div style="margin-top:16px;">
+    <div class="section-title" style="margin-bottom:10px;">Categoría</div>
+    <div class="merchant-chips">
+      ${cats.map(c=>`<div class="chip ${S.cat===c?'on':''}" onclick="pickCat('${c}')">${c}</div>`).join('')}
+    </div>
+    <input class="form-input" placeholder="O nombre del comercio" value="${S.merchant}" oninput="S.merchant=this.value" style="margin-top:8px;">
+  </div>
+  <button class="btn-primary" onclick="runCalc()" style="margin-top:16px;" ${S.cards.length===0?'disabled':''}>
+    ${S.cards.length===0?'Primero agregá una tarjeta':'✦ Calcular mejor tarjeta'}
+  </button>
+  <div id="calc-res">${S.calcRes?calcResHTML(S.calcRes):''}</div>
+  <div style="height:16px;"></div>`;
+}
+
+function kp(k){
+  if(k==='⌫')S.amt=S.amt.slice(0,-1);
+  else if(S.amt.length<12)S.amt+=k;
+  const d=document.getElementById('amt-display');
+  if(d){d.textContent=S.amt?fmtN(parseInt(S.amt)):'0';d.classList.toggle('on',!!S.amt);}
+}
+
+function pickCat(c){S.cat=S.cat===c?'':c;renderCalc();}
+
+async function runCalc(){
+  if(!S.amt||!parseInt(S.amt))return toast('Ingresá un monto','err');
+  if(!S.cards.length)return toast('Primero agregá una tarjeta','err');
+  const merchant=S.merchant||S.cat||'comercio general';
+  const amount=parseInt(S.amt);
+  const el=document.getElementById('calc-res');
+  el.innerHTML=`<div class="ai-proc"><div class="spinner"></div><p>Analizando mejores opciones...</p></div>`;
+  const prompt=`Eres un experto en beneficios de tarjetas de crédito.
+Usuario va a gastar ${fmtN(amount)} ${S.cfg.currency} en: "${merchant}".
+Tarjetas disponibles:
+${JSON.stringify(S.cards.map(c=>({tarjeta:c.bank+' '+c.type,beneficios:(c.benefits||[]).filter(b=>!expired(b)).map(b=>({comercio:b.merchant,categoria:b.category,tipo:b.type,valor:b.value,tope:b.maxAmount}))})),null,2)}
+Respondé SOLO con JSON válido, sin texto adicional ni backticks:
+{"recommendations":[{"rank":1,"card":"nombre","benefit":"descripción","saving":número,"reason":"por qué"}],"tip":"consejo de 1 oración"}`;
+  try{
+    const r=await claude(prompt);
+    const d=JSON.parse(r.replace(/```json|```/g,'').trim());
+    S.calcRes={...d,amount,merchant};
+    el.innerHTML=calcResHTML(S.calcRes);
+  }catch(e){
+    el.innerHTML=`<div style="color:var(--red);font-size:13px;padding:12px;">Error. Verificá tu API key o agregá beneficios primero.</div>`;
+  }
+}
+
+function calcResHTML(r){
+  const rc=['r1','r2','r3'];const rl=['1°','2°','3°'];
+  return `<div class="calc-result fade-in">
+    <div class="calc-result-title">Para ${fmtN(r.amount)} ${S.cfg.currency} · ${r.merchant}</div>
+    ${(r.recommendations||[]).map((rec,i)=>`
+    <div class="rec-item">
+      <div class="rec-rank ${rc[i]||''}">${rl[i]||i+1}</div>
+      <div class="rec-info">
+        <div class="rec-card">${rec.card}</div>
+        <div class="rec-detail">${rec.benefit}</div>
+        ${rec.reason?`<div class="rec-reason">${rec.reason}</div>`:''}
+      </div>
+      <div class="rec-saving ${rec.saving>0?'pos':''}">${rec.saving>0?'−'+fmtN(rec.saving):'—'}</div>
+    </div>`).join('')}
+    ${r.tip?`<div style="margin-top:12px;padding:12px;background:var(--gold-dim);border-radius:var(--radius-sm);font-size:13px;color:var(--gold);">💡 ${r.tip}</div>`:''}
+  </div>`;
+}
+
+// ── CARDS SCREEN ─────────────────────────────────────────────
+function renderCards(){
+  const el=document.getElementById('cards-content');
+  if(!S.cards.length){
+    el.innerHTML=`<div class="empty fade-in" style="padding-top:60px;">
+      <div class="empty-icon">▤</div>
+      <p style="font-size:14px;">Todavía no tenés tarjetas.<br>Agregá la primera para empezar.</p>
+      <button class="btn-primary" style="margin-top:20px;" onclick="openAddCard()">+ Agregar tarjeta</button>
+    </div>`;
+    return;
+  }
+  el.innerHTML=S.cards.map(c=>`
+    <div class="card fade-in" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div>
+          <div style="font-family:var(--font-head);font-size:17px;font-weight:700;">${c.bank}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;">${c.type} · •••• ${c.last4||'0000'}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="openAddBenefit('${c.id}')" style="font-size:12px;padding:6px 12px;border-radius:20px;background:var(--gold-dim);border:none;color:var(--gold);cursor:pointer;">+ Beneficio</button>
+          <button onclick="delCard('${c.id}')" style="font-size:12px;padding:6px 12px;border-radius:20px;background:var(--red-dim);border:none;color:var(--red);cursor:pointer;">Eliminar</button>
+        </div>
+      </div>
+      ${(c.benefits||[]).length
+        ?(c.benefits||[]).map(b=>bItemHTML({...b,cardId:c.id,cardName:c.bank+' '+c.type})).join('')
+        :`<div style="text-align:center;padding:14px;color:var(--text3);font-size:13px;">Sin beneficios — usá el botón + para agregar</div>`}
+    </div>`).join('')+'<div style="height:16px;"></div>';
+}
+
+// ── CHAT ─────────────────────────────────────────────────────
+function renderChatUI(){
+  const el=document.getElementById('chat-msgs');
+  if(!S.chat.length){
+    el.innerHTML=`<div class="fade-in" style="text-align:center;padding:40px 20px;">
+      <div style="font-size:32px;margin-bottom:12px;">◎</div>
+      <div style="font-family:var(--font-head);font-size:18px;font-weight:600;margin-bottom:8px;">Asistente Kredite</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6;">Preguntame sobre tus tarjetas,<br>cómo aprovechar beneficios<br>o qué tarjeta usar en cada caso.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;padding:0 4px;">
+      ${['¿Qué tarjeta uso en el supermercado?','¿Cuáles son mis mejores beneficios?','¿Cómo maximizo mis reintegros?'].map(q=>`
+        <button onclick="quickMsg('${q}')" style="background:var(--surface2);border:.5px solid var(--border);border-radius:12px;padding:12px 14px;text-align:left;font-size:13px;color:var(--text2);cursor:pointer;">${q}</button>`).join('')}
+    </div>`;
+    return;
+  }
+  el.innerHTML=S.chat.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'} fade-in">${m.content}</div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+function quickMsg(t){document.getElementById('chat-in').value=t;sendMsg();}
+
+async function sendMsg(){
+  const inp=document.getElementById('chat-in');
+  const t=inp.value.trim();
+  if(!t)return;
+  inp.value='';inp.style.height='auto';
+  S.chat.push({role:'user',content:t});
+  renderChatUI();
+  const el=document.getElementById('chat-msgs');
+  const ld=document.createElement('div');
+  ld.className='msg ai';
+  ld.innerHTML=`<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  el.appendChild(ld);el.scrollTop=el.scrollHeight;
+  document.getElementById('chat-btn').disabled=true;
+  const sys=`Eres Kredite, asistente de beneficios de tarjetas de crédito.
+Usuario: ${S.user?.name}. Moneda: ${S.cfg.currency}.
+Tarjetas: ${JSON.stringify(S.cards)}.
+Respondé de forma concisa y útil. Usá ${S.cfg.currency==='PYG'?'₲':'$'} para montos.`;
+  const msgs=S.chat.map(m=>({role:m.role,content:m.content}));
+  try{
+    const r=await claudeFull(msgs,sys);
+    el.removeChild(ld);
+    S.chat.push({role:'assistant',content:r});
+    renderChatUI();
+  }catch(e){
+    el.removeChild(ld);
+    S.chat.push({role:'assistant',content:'❌ Error de conexión. Verificá tu API key.'});
+    renderChatUI();
+  }
+  document.getElementById('chat-btn').disabled=false;
+}
+
+function clearChat(){S.chat=[];renderChatUI();}
+
+// ── SETTINGS ─────────────────────────────────────────────────
+function renderSettings(){
+  const el=document.getElementById('settings-content');
+  el.innerHTML=`
+  <div class="card fade-in" style="margin-top:12px;">
+    <div class="section-title" style="margin-bottom:16px;">Perfil</div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label class="form-label">Nombre</label>
+      <input class="form-input" id="s-name" value="${S.user?.name||''}">
+    </div>
+    <button class="btn-secondary" onclick="saveName()">Guardar nombre</button>
+  </div>
+  <div class="card fade-in" style="margin-top:12px;">
+    <div class="section-title" style="margin-bottom:16px;">API Anthropic</div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label class="form-label">Clave API</label>
+      <input class="form-input" type="password" id="s-key" value="${S.cfg.apiKey}" placeholder="sk-ant-...">
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label class="form-label">Modelo</label>
+      <select class="form-input" id="s-model">
+        <option value="claude-opus-4-6" ${S.cfg.model==='claude-opus-4-6'?'selected':''}>claude-opus-4-6 (mejor calidad)</option>
+        <option value="claude-sonnet-4-6" ${S.cfg.model==='claude-sonnet-4-6'?'selected':''}>claude-sonnet-4-6 (recomendado)</option>
+        <option value="claude-haiku-4-5-20251001" ${S.cfg.model==='claude-haiku-4-5-20251001'?'selected':''}>claude-haiku-4-5 (económico)</option>
+      </select>
+    </div>
+    <button class="btn-secondary" onclick="saveApiCfg()">Guardar configuración IA</button>
+  </div>
+  <div class="card fade-in" style="margin-top:12px;">
+    <div class="section-title" style="margin-bottom:16px;">Preferencias</div>
+    <div class="form-group">
+      <label class="form-label">Moneda</label>
+      <select class="form-input" onchange="S.cfg.currency=this.value;DB.s('cfg',S.cfg)">
+        <option value="PYG" ${S.cfg.currency==='PYG'?'selected':''}>₲ Guaraní (PYG)</option>
+        <option value="USD" ${S.cfg.currency==='USD'?'selected':''}>$ Dólar (USD)</option>
+        <option value="BRL" ${S.cfg.currency==='BRL'?'selected':''}>R$ Real (BRL)</option>
+        <option value="ARS" ${S.cfg.currency==='ARS'?'selected':''}>$ Peso AR</option>
+      </select>
+    </div>
+  </div>
+  <div class="card fade-in" style="margin-top:12px;">
+    <div class="section-title" style="margin-bottom:8px;color:var(--red);">Zona de peligro</div>
+    <button class="btn-secondary" style="border-color:var(--red);color:var(--red);" onclick="logout()">Cerrar sesión y borrar datos</button>
+  </div>
+  <div style="height:24px;"></div>`;
+}
+
+function saveName(){
+  const n=document.getElementById('s-name').value.trim();
+  if(!n)return;
+  S.user.name=n;DB.s('user',S.user);
+  toast('Nombre actualizado','ok');
+}
+function saveApiCfg(){
+  const k=document.getElementById('s-key').value.trim();
+  if(!k.startsWith('sk-ant'))return toast('API key inválida','err');
+  S.cfg.apiKey=k;
+  S.cfg.model=document.getElementById('s-model').value;
+  DB.s('cfg',S.cfg);
+  toast('Configuración guardada','ok');
+}
+function logout(){
+  if(confirm('¿Cerrar sesión? Se borrarán todos los datos del dispositivo.'))
+  {localStorage.clear();location.reload();}
+}
+
+// ── MODALS ───────────────────────────────────────────────────
+function openAddCard(){
+  document.getElementById('modals').innerHTML=`
+  <div class="modal-overlay" onclick="if(event.target===this)closeM()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva tarjeta</div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label class="form-label">Banco</label>
+      <input class="form-input" id="nc-bank" placeholder="Ej: Itaú, Vision, BCP...">
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label class="form-label">Tipo</label>
+      <select class="form-input" id="nc-type">
+        <option>Visa</option><option>Mastercard</option><option>Amex</option>
+        <option>Cabal</option><option>Débito</option><option>Otro</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:20px;">
+      <label class="form-label">Últimos 4 dígitos (opcional)</label>
+      <input class="form-input" id="nc-last" maxlength="4" inputmode="numeric" placeholder="0000">
+    </div>
+    <button class="btn-primary" onclick="saveCard()">Agregar tarjeta</button>
+    <button class="btn-secondary" style="margin-top:8px;" onclick="closeM()">Cancelar</button>
+  </div></div>`;
+}
+
+function saveCard(){
+  const bank=document.getElementById('nc-bank').value.trim();
+  if(!bank)return toast('Ingresá el banco','err');
+  const card={id:uid(),bank,type:document.getElementById('nc-type').value,last4:document.getElementById('nc-last').value.trim(),benefits:[],at:Date.now()};
+  S.cards.push(card);DB.s('cards',S.cards);
+  closeM();toast('Tarjeta agregada','ok');
+  renderHome();renderCards();
+}
+
+function openAddBenefit(cardId){
+  const card=S.cards.find(c=>c.id===cardId);if(!card)return;
+  document.getElementById('modals').innerHTML=`
+  <div class="modal-overlay" onclick="if(event.target===this)closeM()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Beneficio · ${card.bank} ${card.type}</div>
+    <div class="tabs">
+      <button class="tab on" onclick="switchT(this,'t-url')">URL</button>
+      <button class="tab" onclick="switchT(this,'t-pdf')">PDF</button>
+      <button class="tab" onclick="switchT(this,'t-manual')">Manual</button>
+    </div>
+    <!-- URL -->
+    <div id="t-url">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Pegá la URL de la página de beneficios del banco o comercio adherido. La IA extrae los beneficios automáticamente.</p>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">URL</label>
+        <input class="form-input" id="b-url" type="url" placeholder="https://banco.com/beneficios">
+      </div>
+      <button class="btn-primary" onclick="extractURL('${cardId}')">✦ Extraer con IA</button>
+      <div id="url-res" style="margin-top:12px;"></div>
+    </div>
+    <!-- PDF -->
+    <div id="t-pdf" style="display:none;">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Subí el PDF de beneficios que te envió el banco. La IA lo lee y extrae todo automáticamente.</p>
+      <label class="upload-zone">
+        <input type="file" accept=".pdf" style="display:none;" onchange="extractPDF(event,'${cardId}')">
+        <div class="upload-icon">📄</div>
+        <p style="font-size:14px;color:var(--text2);">Tocá para seleccionar PDF</p>
+        <span style="font-size:12px;color:var(--text3);display:block;margin-top:4px;">La IA extrae los beneficios automáticamente</span>
+      </label>
+      <div id="pdf-res" style="margin-top:12px;"></div>
+    </div>
+    <!-- MANUAL -->
+    <div id="t-manual" style="display:none;">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Comercio o categoría</label>
+        <input class="form-input" id="m-merchant" placeholder="Ej: Stock, Farmacia España...">
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Categoría</label>
+        <select class="form-input" id="m-cat">
+          <option>Supermercado</option><option>Farmacia</option><option>Combustible</option>
+          <option>Restaurante</option><option>Ropa</option><option>Electrónica</option>
+          <option>Viajes</option><option>Entretenimiento</option><option>Salud</option><option>Otro</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-input" id="m-type">
+            <option value="reintegro">Reintegro %</option>
+            <option value="descuento">Descuento %</option>
+            <option value="puntos">Puntos x</option>
+            <option value="cuotas">Cuotas s/interés</option>
+            <option value="cashback">Cashback %</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor</label>
+          <input class="form-input" id="m-val" type="number" placeholder="15" inputmode="decimal">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div class="form-group">
+          <label class="form-label">Tope (${S.cfg.currency})</label>
+          <input class="form-input" id="m-max" type="number" inputmode="numeric" placeholder="Opcional">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vence</label>
+          <input class="form-input" id="m-exp" type="date">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveManual('${cardId}')">Guardar beneficio</button>
+    </div>
+    <button class="btn-secondary" style="margin-top:10px;" onclick="closeM()">Cancelar</button>
+  </div></div>`;
+}
+
+function switchT(btn,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  ['t-url','t-pdf','t-manual'].forEach(t=>{
+    const el=document.getElementById(t);
+    if(el)el.style.display=t===id?'block':'none';
+  });
+}
+
+async function extractURL(cardId){
+  const url=document.getElementById('b-url').value.trim();
+  if(!url)return toast('Ingresá una URL','err');
+  const res=document.getElementById('url-res');
+  res.innerHTML=`<div class="ai-proc"><div class="spinner"></div><p>Analizando página con IA...</p></div>`;
+  const prompt=`Analiza la URL: ${url}
+Extrae todos los beneficios de tarjeta que encuentres. Respondé SOLO con JSON válido sin texto extra ni backticks:
+{"benefits":[{"merchant":"nombre","category":"Supermercado|Farmacia|Combustible|Restaurante|Ropa|Electrónica|Viajes|Otro","type":"reintegro|descuento|puntos|cuotas|cashback","value":número,"unit":"percent|points|fixed","maxAmount":número_o_null,"expiresAt":"YYYY-MM-DD_o_null","description":"breve"}]}
+Si no podés acceder devolvé: {"error":"No se pudo acceder","benefits":[]}`;
+  try{
+    const r=await claude(prompt);
+    const d=JSON.parse(r.replace(/```json|```/g,'').trim());
+    if(d.error){res.innerHTML=`<div style="font-size:13px;color:var(--red);padding:10px;">${d.error}. Copiá el contenido y usá el tab Manual.</div>`;return;}
+    if(d.benefits?.length){
+      addBenefits(cardId,d.benefits);
+      res.innerHTML=`<div style="font-size:13px;color:var(--green);padding:10px;">✓ ${d.benefits.length} beneficio(s) extraído(s) y guardado(s).</div>`;
+      setTimeout(()=>{closeM();renderHome();renderCards();},1500);
+    }else res.innerHTML=`<div style="font-size:13px;color:var(--text2);padding:10px;">No se encontraron beneficios. Probá con PDF o Manual.</div>`;
+  }catch(e){res.innerHTML=`<div style="font-size:13px;color:var(--red);padding:10px;">Error: ${e.message}</div>`;}
+}
+
+async function extractPDF(evt,cardId){
+  const file=evt.target.files[0];if(!file)return;
+  const res=document.getElementById('pdf-res');
+  res.innerHTML=`<div class="ai-proc"><div class="spinner"></div><p>Leyendo PDF con IA...</p></div>`;
+  try{
+    const b64=await toB64(file);
+    const prompt=`Analiza este PDF de beneficios de tarjeta. Respondé SOLO con JSON válido sin texto extra ni backticks:
+{"benefits":[{"merchant":"nombre","category":"Supermercado|Farmacia|Combustible|Restaurante|Ropa|Electrónica|Viajes|Otro","type":"reintegro|descuento|puntos|cuotas|cashback","value":número,"unit":"percent|points|fixed","maxAmount":número_o_null,"expiresAt":"YYYY-MM-DD_o_null","description":"breve"}]}`;
+    const r=await claudeDoc(prompt,b64,'application/pdf');
+    const d=JSON.parse(r.replace(/```json|```/g,'').trim());
+    if(d.benefits?.length){
+      addBenefits(cardId,d.benefits);
+      res.innerHTML=`<div style="font-size:13px;color:var(--green);padding:10px;">✓ ${d.benefits.length} beneficio(s) extraído(s) del PDF.</div>`;
+      setTimeout(()=>{closeM();renderHome();renderCards();},1500);
+    }else res.innerHTML=`<div style="font-size:13px;color:var(--text2);padding:10px;">No se encontraron beneficios en el PDF.</div>`;
+  }catch(e){res.innerHTML=`<div style="font-size:13px;color:var(--red);padding:10px;">Error: ${e.message}</div>`;}
+}
+
+function saveManual(cardId){
+  const merchant=document.getElementById('m-merchant').value.trim();
+  if(!merchant)return toast('Ingresá el comercio','err');
+  const value=parseFloat(document.getElementById('m-val').value);
+  if(!value)return toast('Ingresá el valor','err');
+  const b={id:uid(),merchant,category:document.getElementById('m-cat').value,type:document.getElementById('m-type').value,value,unit:document.getElementById('m-type').value==='puntos'?'points':'percent',maxAmount:parseFloat(document.getElementById('m-max').value)||null,expiresAt:document.getElementById('m-exp').value||null,at:Date.now()};
+  addBenefits(cardId,[b]);closeM();
+  toast('Beneficio guardado','ok');renderHome();renderCards();
+}
+
+function openCardDetail(cardId){
+  const card=S.cards.find(c=>c.id===cardId);if(!card)return;
+  document.getElementById('modals').innerHTML=`
+  <div class="modal-overlay" onclick="if(event.target===this)closeM()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">${card.bank} ${card.type}</div>
+    <button class="btn-primary" style="margin-bottom:16px;" onclick="closeM();setTimeout(()=>openAddBenefit('${cardId}'),50);">+ Agregar beneficio</button>
+    ${(card.benefits||[]).length
+      ?(card.benefits||[]).map(b=>`
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid var(--border);">
+        <div class="benefit-icon" style="background:${catBg(b.category)}">${catEmoji(b.category)}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:500;">${b.merchant}</div>
+          <div style="font-size:12px;color:var(--text2);">${b.category} · ${b.type}</div>
+          ${b.expiresAt?`<div style="font-size:11px;color:${expired(b)?'var(--red)':'var(--text3)'};">Vence: ${b.expiresAt}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+          <div class="benefit-value">${fmtVal(b)}</div>
+          <button onclick="delBenefit('${cardId}','${b.id}')" style="font-size:10px;padding:3px 8px;border-radius:10px;background:var(--red-dim);border:none;color:var(--red);cursor:pointer;">✕</button>
+        </div>
+      </div>`).join('')
+      :`<div style="text-align:center;color:var(--text3);font-size:13px;padding:20px;">Sin beneficios aún.</div>`}
+    <button class="btn-secondary" style="margin-top:16px;" onclick="closeM()">Cerrar</button>
+  </div></div>`;
+}
+
+function addBenefits(cardId,benefits){
+  const card=S.cards.find(c=>c.id===cardId);if(!card)return;
+  if(!card.benefits)card.benefits=[];
+  benefits.forEach(b=>card.benefits.push({...b,id:b.id||uid(),at:Date.now()}));
+  DB.s('cards',S.cards);
+}
+
+function delCard(id){
+  if(!confirm('¿Eliminar esta tarjeta y todos sus beneficios?'))return;
+  S.cards=S.cards.filter(c=>c.id!==id);DB.s('cards',S.cards);
+  toast('Tarjeta eliminada','ok');renderHome();renderCards();
+}
+
+function delBenefit(cardId,benefitId){
+  const card=S.cards.find(c=>c.id===cardId);if(!card)return;
+  card.benefits=card.benefits.filter(b=>b.id!==benefitId);
+  DB.s('cards',S.cards);toast('Beneficio eliminado');
+  closeM();renderHome();renderCards();
+}
+
+function closeM(){document.getElementById('modals').innerHTML='';}
+
+// ── CLAUDE API ───────────────────────────────────────────────
+async function claude(msg,sys=''){
+  const body={model:S.cfg.model,max_tokens:2000,messages:[{role:'user',content:msg}]};
+  if(sys)body.system=sys;
+  return apiCall(body);
+}
+
+async function claudeFull(msgs,sys=''){
+  const body={model:S.cfg.model,max_tokens:2000,messages:msgs};
+  if(sys)body.system=sys;
+  return apiCall(body);
+}
+
+async function claudeDoc(prompt,b64,mtype){
+  const body={model:S.cfg.model,max_tokens:2000,messages:[{role:'user',content:[
+    {type:'document',source:{type:'base64',media_type:mtype,data:b64}},
+    {type:'text',text:prompt}
+  ]}]};
+  return apiCall(body);
+}
+
+async function apiCall(body){
+  if(!S.cfg.apiKey)throw new Error('Sin API key. Configurá en Ajustes.');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':S.cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-calls':'true'},
+    body:JSON.stringify(body)
+  });
+  if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API error '+r.status);}
+  const d=await r.json();
+  return d.content?.[0]?.text||'';
+}
+
+// ── UTILS ────────────────────────────────────────────────────
+function uid(){return Math.random().toString(36).substr(2,9);}
+function fmtN(n){return new Intl.NumberFormat('es-PY').format(Math.round(n||0));}
+function allBenefits(){return S.cards.flatMap(c=>(c.benefits||[]).map(b=>({...b,cardId:c.id,cardName:c.bank+' '+c.type})));}
+function expired(b){return b.expiresAt&&new Date(b.expiresAt)<new Date();}
+function daysLeft(d){return Math.ceil((new Date(d)-new Date())/86400000);}
+function fmtVal(b){
+  if(b.type==='reintegro'||b.type==='descuento')return `-${b.value}%`;
+  if(b.type==='puntos')return `${b.value}x`;
+  if(b.type==='cuotas')return `${b.value}CSI`;
+  if(b.type==='cashback')return `${b.value}%`;
+  return `${b.value}`;
+}
+function catEmoji(c){return{Supermercado:'🛒',Farmacia:'💊',Combustible:'⛽',Restaurante:'🍽',Ropa:'👕',Electrónica:'💻',Viajes:'✈',Entretenimiento:'🎬',Salud:'🏥',Otro:'✦'}[c]||'✦';}
+function catBg(c){return{Supermercado:'rgba(62,189,138,.12)',Farmacia:'rgba(224,82,82,.1)',Combustible:'rgba(201,168,76,.12)',Restaurante:'rgba(255,140,60,.12)',Ropa:'rgba(91,158,232,.12)',Electrónica:'rgba(158,91,232,.12)',Viajes:'rgba(91,158,232,.1)',Entretenimiento:'rgba(232,91,158,.12)',Salud:'rgba(62,189,138,.1)',Otro:'rgba(100,100,120,.15)'}[c]||'rgba(100,100,120,.15)';}
+function toB64(f){return new Promise((ok,err)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>err(new Error('Error leyendo archivo'));r.readAsDataURL(f);});}
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Chat input: attach directly (script runs after DOM is parsed)
+(function(){
+  const inp=document.getElementById('chat-in');
+  if(!inp)return;
+  inp.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px';});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+})();
+</script>
+</body>
+</html>
